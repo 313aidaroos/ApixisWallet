@@ -258,3 +258,6 @@ Added Ethixis to `scripts/family-sites.ts` so the existing controlled `family-ke
 ## 2026-10-25 — Cursor: record the Socixis posts and scan squash-merge SHA
 - Changed: `NOTES/GROK.md` undo line now names merge `d45b87821f779e108d3b4fbfe7478eded1eeca7c` (PR #85).
 - Why: Awad approved the merge. The SKU note left a `<squash-merge sha>` placeholder to fill after the squash-merge, the same way as PR #77.
+
+- Changed: two lines appended to `CIXY_CORE` in `sdk/apixis-cixy.ts` and the byte-identical twin `sdk/apixis-cixy.js`. No other persona text. No SVG.
+- Why: Cixy knowledge brief 2026-10-19 via Developer Bot. Nexxis is now Ominixis, and the Wallet line says every Ixis site takes card and Ixis, with on-site top-up through Apixis Wallet. Awad approved merge 2026-11-04.
