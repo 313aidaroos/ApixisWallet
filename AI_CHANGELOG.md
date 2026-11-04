@@ -258,3 +258,15 @@ Added Ethixis to `scripts/family-sites.ts` so the existing controlled `family-ke
 ## 2026-10-25 — Cursor: record the Socixis posts and scan squash-merge SHA
 - Changed: `NOTES/GROK.md` undo line now names merge `d45b87821f779e108d3b4fbfe7478eded1eeca7c` (PR #85).
 - Why: Awad approved the merge. The SKU note left a `<squash-merge sha>` placeholder to fill after the squash-merge, the same way as PR #77.
+
+## 2026-10-17 — Cursor: Wallet logo kit
+- Changed: one logo kit in `public/brand/` (horizontal `logo-full.png`, white lockup, mark, favicon, Apple touch icon, 192/512 icons, 1200×630 OG image, `brand.json`, `README.md`). Header, metadata icons, Open Graph image, and the web manifest point at `/brand/`. Removed `public/brand/apixis-family-logo.png`. No SVG. Domain in the kit is `wallet.apixis.dev`.
+- Why: the Wallet header used the stacked official logo, and production had no favicon, Apple touch icon, or OG image. The kit is built from that official PNG (mark on the left, name on the right) without redrawing it.
+
+## 2026-10-17 — Cursor: square brand mark
+- Changed: `public/brand/mark.png` and `mark-white.png` are 995×995 transparent squares. The 995×562 artwork is centered and not scaled. Favicon, Apple touch icon, and 192/512 icons were regenerated from that square. `brand.json` does not list sizes, so it was left as-is. Login image size and `test/brand-kit.test.ts` match 995×995.
+- Why: the mark files were wide rectangles. The icon set should come from a square canvas.
+
+## 2026-11-04 — Cursor (Wallet Lead): finish logo kit to the family standard
+- Changed: merged main into PR #73; added `banner.png`, `facebook-cover.png`, `facebook-profile.png` (copied unchanged from the central Apixis Wallet kit) to `public/brand/`, listed them in `brand.json`, README and `test/brand-kit.test.ts`.
+- Why: Awad approved fixing and merging #73 so the kit matches the standard file set like the other Ixis kits.
