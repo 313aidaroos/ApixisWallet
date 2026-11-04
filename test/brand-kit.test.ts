@@ -34,6 +34,9 @@ test("brand kit is the only logo set and matches the file contract", () => {
     "icon-192.png",
     "icon-512.png",
     "og-image.png",
+    "banner.png",
+    "facebook-cover.png",
+    "facebook-profile.png",
   ];
   for (const name of expected) {
     assert.equal(kit.files[name], `/brand/${name}`);
@@ -53,6 +56,8 @@ test("brand kit is the only logo set and matches the file contract", () => {
   assert.deepEqual(pngSize(join(brandDir, "icon-192.png")), { width: 192, height: 192 });
   assert.deepEqual(pngSize(join(brandDir, "icon-512.png")), { width: 512, height: 512 });
   assert.deepEqual(pngSize(join(brandDir, "og-image.png")), { width: 1200, height: 630 });
+  assert.deepEqual(pngSize(join(brandDir, "facebook-cover.png")), { width: 1640, height: 624 });
+  assert.deepEqual(pngSize(join(brandDir, "facebook-profile.png")), { width: 720, height: 720 });
 
   const ico = readFileSync(join(brandDir, "favicon.ico"));
   assert.equal(ico.readUInt16LE(0), 0);

@@ -20,6 +20,9 @@ export const redeemCatalog = [
   { key: "renoxis.activate", app: "Renoxis", name: "Renoxis Activate", xp: 5000, color: "#c8ff63", includes: "One-time activation · $50" },
   { key: "renoxis.agent.monthly", app: "Renoxis", name: "Renoxis Monthly", xp: 5000, color: "#c8ff63", includes: "Month seat · $50/mo", days: 30 },
   { key: "renoxis.agent.monthly.10000", app: "Renoxis", name: "Renoxis Monthly (post-intro)", xp: 10000, color: "#c8ff63", includes: "Month seat · $100/mo (post-intro price)", days: 30 },
+  // Newsxis (Developer Bot relayed Awad's approval 2026-10-19 1:00 AM CT). Same shape as renoxis.activate / renoxis.agent.monthly: one-time has no `days`; the reporter key is monthly-gated and lasts 30 days. No aliases. Pending Awad's merge yes in Wallet Lead chat.
+  { key: "newsxis.activate", app: "Newsxis", name: "Newsxis Activate", xp: 1000, color: "#7fb3ff", includes: "One-time activation · $10.00" },
+  { key: "newsxis.reporter.monthly", app: "Newsxis", name: "Newsxis Reporter", xp: 1000, color: "#7fb3ff", includes: "Month seat · $10.00/mo", days: 30 },
   { key: "socixis.autopilot.monthly", app: "Socixis", name: "Social Autopilot", xp: 45000, color: "#ff6bce", includes: "20 posts + 20 images", days: 30 },
   // Socixis Creator and Small Business (Awad approved 2026-10-13 1:41 PM CT). No aliases. socixis.autopilot.monthly stays 45,000.
   { key: "socixis.creator.monthly", app: "Socixis", name: "Creator", xp: 5000, color: "#ff6bce", includes: "Monthly Creator plan · $50/mo", days: 30 },
@@ -41,6 +44,11 @@ export const redeemCatalog = [
   { key: "socixis.image.generate", app: "Socixis", name: "Content Studio image", xp: 25, color: "#ff6bce", includes: "One generated brand image · $0.25 (per-use, floor-exempt)" },
   // Cixy Clips export (Awad approved 2026-10-16 12:13 AM CT). One-time consumable, no `days`, no aliases.
   { key: "socixis.clips.export", app: "Socixis", name: "Cixy Clips export", xp: 200, color: "#ff6bce", includes: "One exported clip · $2 (per-use)" },
+  // Make a video. SKU approved by Awad 2026-10-18 3:21 PM CT. Repriced to 300 Ixis ($3.00) at Socixis Lead's request 2026-10-18 3:37 PM CT, pending Awad's merge yes. One-time consumable, no `days`, no aliases.
+  { key: "socixis.short.video", app: "Socixis", name: "Make a video", xp: 300, color: "#ff6bce", includes: "One 45s vertical short · $3.00 (per-use)" },
+  // Extra post and Not Following Back scan (Awad approved the merge 2026-10-25 7:27 PM CT). One-time per-use, no `days`, no aliases.
+  { key: "socixis.posts.extra", app: "Socixis", name: "Socixis extra post", xp: 100, color: "#ff6bce", includes: "One extra post · $1 (per-use)" },
+  { key: "socixis.notfollowing.scan", app: "Socixis", name: "Socixis Not Following Back scan", xp: 500, color: "#ff6bce", includes: "One Not Following Back scan · $4.99 (per-use)" },
   { key: "recovix.intel.monthly", app: "Recovix", name: "Recovery Intelligence · Starter", xp: 22000, color: "#58c8ff", includes: "Seat + 120 extracts · $220/mo", days: 30 },
   { key: "recovix.intel.growth", app: "Recovix", name: "Recovery Intelligence · Growth", xp: 44000, color: "#58c8ff", includes: "Multi-module · workflows · reporting · $440/mo", days: 30 },
   { key: "deduxis.receipts.monthly", app: "Deduxis", name: "Receipt Intelligence", xp: 15000, color: "#ffbd59", includes: "Seat + 200 receipts", days: 30 },

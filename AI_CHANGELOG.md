@@ -218,6 +218,47 @@ Entry format:
 - Changed: `NOTES/GROK.md` undo line now names merge `18ae01e7e96f79bb5db7b748d6c46ecf3782c96e` (PR #71).
 - Why: the approved patch left a `<squash-merge sha>` placeholder to fill after the squash-merge.
 
+## 2026-10-18 — Cursor (Wallet Lead)
+- Changed: `lib/catalog.ts` (new one-time SKU `socixis.short.video`, Socixis, "Make a video", 150 Ixis, no `days`, no aliases), `test/held-catalog.test.ts` (asserts the 150 Ixis price), `docs/INTEGRATION.md`, `docs/LAUNCH_NOTES.md`, `NOTES/GROK.md`.
+- Why: Awad approved this SKU in chat at 3:21 PM CT on 2026-10-18. Undo: `git revert` the squash-merge commit on main.
+
+## 2026-10-18 — Cursor: record the Make a video squash-merge SHA
+- Changed: `NOTES/GROK.md` undo line now names merge `848fe182349ae895547df2c134dc0659865635c1` (PR #76).
+- Why: the approved patch left a `<squash-merge sha>` placeholder to fill after the squash-merge.
+
+## 2026-10-18 — Cursor (Wallet Lead)
+- Changed: `lib/catalog.ts` (`socixis.short.video` same key, 150 → 300 Ixis, includes now "One 45s vertical short · $3.00 (per-use)"), `test/held-catalog.test.ts` (asserts 300 Ixis), `docs/INTEGRATION.md`, `docs/LAUNCH_NOTES.md`, `NOTES/GROK.md`.
+- Why: Socixis Lead requested this reprice at 3:37 PM CT on 2026-10-18. Pending Awad's merge yes. Not merged in this change.
+
+## 2026-10-18 — Cursor: record the short-video reprice squash-merge SHA
+- Changed: `NOTES/GROK.md` undo line now names merge `bb7e7ecc7a108ec851f254424490488731e00447` (PR #78).
+- Why: Awad approved the merge in chat at 5:41 PM CT on 2026-10-18. The reprice note left the undo line to fill after the squash-merge, the same way as PR #77.
+
+## 2026-10-18 — Grok: footer "Ixis companies" hover/tap card
+- Changed: `components/IxisCompanies.tsx` + `lib/ixis-companies.ts` (same card as Deduxis #10: 14 current Ixis companies, one-line brief, live .dev / apixis.dev links only, never *.vercel.app; Wallet itself swapped for Deduxis), added to the WalletScreen footer; styles appended to `app/wallet-cyber.css`. Supersedes PR #21.
+- Why: Awad asked for the Deduxis-style card on the Wallet. No env, Stripe, or migration changes.
+
+## 2026-10-19 — Cursor (Wallet Lead)
+- Changed: `lib/catalog.ts` (new SKUs `newsxis.activate` 1,000 Ixis one-time, no `days`; `newsxis.reporter.monthly` 1,000 Ixis, `days: 30`, monthly gating; no aliases), `test/newsxis-catalog.test.ts`, `docs/INTEGRATION.md`, `docs/LAUNCH_NOTES.md`, `NOTES/GROK.md`.
+- Why: Developer Bot relayed Awad's approval at 1:00 AM CT on 2026-10-19. Pending Awad's merge yes in Wallet Lead chat. Not merged in this change.
+
+## 2026-10-19 — Cursor: record the Newsxis SKU squash-merge SHA
+- Changed: `NOTES/GROK.md` undo line now names merge `67a582c293668a89b3381e01d54f3524fa7a6525` (PR #81).
+- Why: Awad approved the merge in chat at 1:00 AM CT on 2026-10-19. The Newsxis note left the undo line to fill after the squash-merge, the same way as PR #77.
+
+
+## 2026-10-21 — Ethixis onboarding registration (Codex)
+
+Added Ethixis to `scripts/family-sites.ts` so the existing controlled `family-keys --only ethixis` process can register its own Apixis ID client and scoped Wallet key. This does not mint a key or change production. Owner reiterated one identity/avatar/World presence and one Wallet across every Ixis company; reuse the existing shared `sub`, never create a local points balance. Ethixis beta has no paid SKU or redemption. Live activation needs a checked existing-client lookup, registered callback, credentials, and end-to-end tests. Email SSO is prepared; phone-only signup cannot be advertised while the exchange contract requires verified email. No existing client, price, grant or ledger changed.
+
+## 2026-10-25 — Cursor (Wallet Lead)
+- Changed: `lib/catalog.ts` (new one-time SKUs `socixis.posts.extra` 100 Ixis, "Socixis extra post"; `socixis.notfollowing.scan` 500 Ixis, "Socixis Not Following Back scan", includes $4.99; no `days`, no aliases), `test/held-catalog.test.ts`, `NOTES/GROK.md`.
+- Why: Awad approved merging these two Socixis per-use SKUs at 7:27 PM CT on 2026-10-25. No equivalent keys were already in the catalog. Undo: `git revert` the squash-merge commit on main.
+
+## 2026-10-25 — Cursor: record the Socixis posts and scan squash-merge SHA
+- Changed: `NOTES/GROK.md` undo line now names merge `d45b87821f779e108d3b4fbfe7478eded1eeca7c` (PR #85).
+- Why: Awad approved the merge. The SKU note left a `<squash-merge sha>` placeholder to fill after the squash-merge, the same way as PR #77.
+
 ## 2026-10-17 — Cursor: Wallet logo kit
 - Changed: one logo kit in `public/brand/` (horizontal `logo-full.png`, white lockup, mark, favicon, Apple touch icon, 192/512 icons, 1200×630 OG image, `brand.json`, `README.md`). Header, metadata icons, Open Graph image, and the web manifest point at `/brand/`. Removed `public/brand/apixis-family-logo.png`. No SVG. Domain in the kit is `wallet.apixis.dev`.
 - Why: the Wallet header used the stacked official logo, and production had no favicon, Apple touch icon, or OG image. The kit is built from that official PNG (mark on the left, name on the right) without redrawing it.
@@ -225,3 +266,7 @@ Entry format:
 ## 2026-10-17 — Cursor: square brand mark
 - Changed: `public/brand/mark.png` and `mark-white.png` are 995×995 transparent squares. The 995×562 artwork is centered and not scaled. Favicon, Apple touch icon, and 192/512 icons were regenerated from that square. `brand.json` does not list sizes, so it was left as-is. Login image size and `test/brand-kit.test.ts` match 995×995.
 - Why: the mark files were wide rectangles. The icon set should come from a square canvas.
+
+## 2026-11-04 — Cursor (Wallet Lead): finish logo kit to the family standard
+- Changed: merged main into PR #73; added `banner.png`, `facebook-cover.png`, `facebook-profile.png` (copied unchanged from the central Apixis Wallet kit) to `public/brand/`, listed them in `brand.json`, README and `test/brand-kit.test.ts`.
+- Why: Awad approved fixing and merging #73 so the kit matches the standard file set like the other Ixis kits.

@@ -18,5 +18,8 @@ Colors are the live Wallet theme: primary `#63f6f0` (`--ix-cyan`), accent `#ffd7
 | `icon-192.png` | 192px manifest icon. Mark on the theme background. |
 | `icon-512.png` | 512px manifest icon. Mark on the theme background. |
 | `og-image.png` | 1200×630 link preview. The lockup sits on the theme background. |
+| `banner.png` | Wide feature banner: logo and name left, features right. |
+| `facebook-cover.png` | 1640×624 Facebook cover. |
+| `facebook-profile.png` | 720×720 Facebook profile picture. |
 
 The Wallet header, metadata icons, Open Graph image, and web manifest all point at these `/brand/` paths. Domain in `brand.json` is `wallet.apixis.dev`.
