@@ -270,3 +270,7 @@ Added Ethixis to `scripts/family-sites.ts` so the existing controlled `family-ke
 ## 2026-12-02 — Cursor (Wallet Lead): migration 017 re-run
 - Changed: `supabase/migrations/017_marketplace_order_fee.sql` is a no-op when `marketplace_order_terms_kind_check` already allows `order` and `tip`. It still widens a database that only allows `world_trade` and `world_purchase`. No application code change. No new migration. Not applied from this PR.
 - Why: the hub already applied 017 on production. The previous file would have dropped that live check and added it again.
+
+## 2026-12-02 — Cursor (Wallet Lead): Awad approved the 3% merge
+- Changed: `NOTES/GROK.md` records Awad's 11:34 AM CT approval of PR #87 and that the hub already applied migration 017. No fee math change.
+- Why: a real commit so GitHub Actions can start `app` and `ledger-sql` on this head. Not an admin merge.
