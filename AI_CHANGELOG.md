@@ -274,3 +274,7 @@ Added Ethixis to `scripts/family-sites.ts` so the existing controlled `family-ke
 ## 2026-12-02 — Cursor (Wallet Lead): Awad approved the 3% merge
 - Changed: `NOTES/GROK.md` records Awad's 11:34 AM CT approval of PR #87 and that the hub already applied migration 017. No fee math change.
 - Why: a real commit so GitHub Actions can start `app` and `ledger-sql` on this head. Not an admin merge.
+
+## 2026-12-02 — Cursor: record the marketplace fee_bps squash-merge SHA
+- Changed: `NOTES/GROK.md` undo lines now name merge `dce2f8c9953799a87dc2c5fe6315cd12cca49aeb` (PR #87).
+- Why: Awad approved the admin squash-merge at 12:27 PM CT on 2026-12-02 after GitHub Actions stopped creating the required runs. The note left a `<squash-merge sha>` placeholder.
