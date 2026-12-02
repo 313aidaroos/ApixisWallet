@@ -258,3 +258,7 @@ Added Ethixis to `scripts/family-sites.ts` so the existing controlled `family-ke
 ## 2026-10-25 — Cursor: record the Socixis posts and scan squash-merge SHA
 - Changed: `NOTES/GROK.md` undo line now names merge `d45b87821f779e108d3b4fbfe7478eded1eeca7c` (PR #85).
 - Why: Awad approved the merge. The SKU note left a `<squash-merge sha>` placeholder to fill after the squash-merge, the same way as PR #77.
+
+## 2026-12-02 — Cursor (Wallet Lead)
+- Changed: optional JSON body field `fee_bps` on `POST /api/v1/marketplace/orders`, allow-list in `lib/marketplace-fees.ts` (`ethixis: [300, 500]`, every other product `[500]`, omitted = 500). The applied rate is stored on `marketplace_order_terms` (migration `017_marketplace_order_fee.sql`) and on the reserve audit event. Settle (`POST /api/v1/marketplace/orders/:id/settle`) uses that stored rate; a different `feeBps` is `400` `fee_locked`. Fee is `floor(amount × fee_bps / 10000)` whole Ixis. Ethixis added to the buy-page destination list and `ethixis.vercel.app` return allow-list. No change to `wallet_api_clients`.
+- Why: Ethixis needs a 3% or 5% marketplace fee chosen at hold time. Ominixis stays 5% when it omits the field. Not merged. Undo: `git revert` the squash-merge commit. Do not apply migration 017 until that merge.

@@ -176,19 +176,26 @@ export async function marketplaceOrder(opts: {
   kind?: "order" | "tip" | WorldKind;
   /** world_trade only: the counterparty's Apixis ID `sub`, pinned for settle. */
   sellerId?: string;
+  /**
+   * Optional platform fee in basis points. Omitted is 500 (5%). Ethixis may send 300 or 500.
+   * Any other product that sends a value other than 500 is rejected. Settle uses the stored rate.
+   */
+  feeBps?: number;
 }): Promise<MarketplaceOrder> {
-  const { buyer, sellerId, ...rest } = opts;
+  const { buyer, sellerId, feeBps, ...rest } = opts;
   const fields = ownerFields(buyer);
   return call("POST", "/api/v1/marketplace/orders", {
     ...rest,
     ...("owner_id" in fields ? { buyer_id: fields.owner_id } : { buyer_email: fields.owner_email }),
     ...(sellerId ? { seller_id: sellerId } : {}),
+    ...(feeBps !== undefined ? { fee_bps: feeBps } : {}),
   });
 }
 
 /**
- * Settle a delivered order: the buyer's hold is captured and the seller is paid amount − fee
- * (family fee locked at 5%). Pass feeBps only as 500, or omit it. Idempotent — retry the same call after a lost response.
+ * Settle a delivered order: the buyer's hold is captured and the seller is paid amount − fee.
+ * The fee is the `fee_bps` stored when the hold opened (`floor(amount × fee_bps / 10000)` Ixis).
+ * Omit feeBps, or pass that same stored rate. A different rate is rejected. Idempotent — retry the same call after a lost response.
  * A WalletError with code "payout_pending" means the buyer WAS charged and the seller payout must
  * be retried (call again with the same arguments); never refund the buyer on that code.
  */

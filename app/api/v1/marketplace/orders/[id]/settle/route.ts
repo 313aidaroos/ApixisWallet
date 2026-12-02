@@ -13,7 +13,10 @@ const bodySchema = z
   .object({
     seller_id: z.string().uuid().optional(),
     seller_email: z.string().email().max(320).optional(),
-    /** Must be omitted or 500. Marketplace and world orders are locked at 5%. */
+    /**
+     * Confirmation only. Omit it, or send the fee_bps stored when the hold opened.
+     * Any other integer is 400 fee_locked. Settle never applies a new rate from the client.
+     */
     feeBps: z.number().int().min(0).max(MAX_FEE_BPS).optional(),
     description: z.string().min(1).max(120).optional(),
   });
@@ -26,8 +29,10 @@ const bodySchema = z
  * If the capture succeeded but the payout failed, the response says `captured: true` — retry
  * the same call; the buyer is already charged and the payout is keyed to this order.
  *
- * World orders (migration 014): world_trade pays ONLY the seller pinned at order time, fee locked
- * at 5%; world_purchase captures to the platform and pays nobody (`payout: 0`, `fee: amount`).
+ * The fee is the integer `fee_bps` stored on the order when the hold opened
+ * (`floor(amount × fee_bps / 10000)` Ixis). A different `feeBps` here is `fee_locked`.
+ * World orders (migration 014): world_trade pays ONLY the seller pinned at order time;
+ * world_purchase captures to the platform and pays nobody (`payout: 0`, `fee: amount`).
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await authenticateService(request);
@@ -37,7 +42,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!UUID.test(id)) return NextResponse.json({ error: "Order not found", code: "not_found" }, { status: 404 });
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid settle request (seller_id or seller_email, feeBps omitted or 500)" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "Invalid settle request (seller_id or seller_email; feeBps only if it repeats the stored fee)" }, { status: 400 });
 
   const supabase = createServiceSupabase();
   if (!supabase) return NextResponse.json({ error: "Service configuration missing" }, { status: 503 });
