@@ -42,7 +42,6 @@ export const VERCEL_PRODUCT_HOSTS = [
   "ominix-app.vercel.app",
   "nexxis-tau.vercel.app",
   "wattixis.vercel.app",
-  "ethixis.vercel.app",
   "spatial-dashboard-xi.vercel.app",
 ] as const;
 

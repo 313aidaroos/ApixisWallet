@@ -89,9 +89,8 @@ describe("settle uses the stored fee", () => {
 describe("ethixis on the buy page", () => {
   it("recognizes product ethixis and its return host", () => {
     assert.equal(resolveDestination("ethixis")?.label, "Ethixis");
-    assert.equal(
-      canonicalReturnUrl("https://ethixis.vercel.app/wallet", { extraHosts: [], allowHttpLocalhost: false }),
-      "https://ethixis.vercel.app/wallet",
-    );
+    const locked = { extraHosts: [] as string[], allowHttpLocalhost: false };
+    assert.equal(canonicalReturnUrl("https://ethixis.apixis.dev/wallet", locked), "https://ethixis.apixis.dev/wallet");
+    assert.equal(canonicalReturnUrl("https://ethixis.vercel.app/wallet", locked), null);
   });
 });
