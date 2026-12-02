@@ -266,3 +266,7 @@ Added Ethixis to `scripts/family-sites.ts` so the existing controlled `family-ke
 ## 2026-12-02 — Cursor (Wallet Lead): Ethixis return host
 - Changed: removed `ethixis.vercel.app` from `lib/checkout/return-url.ts`. Did not add a new host. `ethixis.apixis.dev` is already allowed because every `*.apixis.dev` host is.
 - Why: Awad's rule is that every company lives at `<company>.apixis.dev`. Draft PR #87 only. No merge, no production deploy, no billing change.
+
+## 2026-12-02 — Cursor (Wallet Lead): migration 017 re-run
+- Changed: `supabase/migrations/017_marketplace_order_fee.sql` is a no-op when `marketplace_order_terms_kind_check` already allows `order` and `tip`. It still widens a database that only allows `world_trade` and `world_purchase`. No application code change. No new migration. Not applied from this PR.
+- Why: the hub already applied 017 on production. The previous file would have dropped that live check and added it again.
