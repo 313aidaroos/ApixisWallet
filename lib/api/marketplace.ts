@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { IDEMPOTENCY_KEY } from "@/lib/api/reserve";
+import { FAMILY_FEE_BPS } from "@/lib/marketplace-fees";
 
 /**
  * Marketplace settlement: a person pays another person through the one ledger.
@@ -23,7 +24,7 @@ import { IDEMPOTENCY_KEY } from "@/lib/api/reserve";
  *   cancel = the ordinary /api/v1/reservations/{id}/release.
  */
 
-export const DEFAULT_FEE_BPS = 500;
+export const DEFAULT_FEE_BPS = FAMILY_FEE_BPS;
 export const MAX_FEE_BPS = 5000;
 /** Orders may stay held for up to 30 days (delivery windows), unlike the 30-minute redeem hold. Needs migration 011. */
 export const MAX_HOLD_DAYS = 30;
@@ -122,6 +123,12 @@ export const marketplaceOrderSchema = z
     buyer_email: z.string().email().max(320).optional(),
     // world_trade only: the counterparty (Apixis ID `sub`), pinned for settle. Email is not accepted.
     seller_id: z.string().uuid().optional(),
+    /**
+     * Optional platform fee in basis points (300 = 3%, 500 = 5%). Omitted means 500.
+     * Validated against the product allow-list in lib/marketplace-fees.ts. Settle does not
+     * accept a new rate; it reads the fee stored on this order.
+     */
+    fee_bps: z.number().int().optional(),
   })
   .refine((b) => b.buyer_id || b.buyer_email, { message: "buyer_id or buyer_email required" })
   .refine((b) => b.amount >= minOrderIxis(b.kind ?? "order"), { message: "amount below the minimum for this kind" });
@@ -149,13 +156,14 @@ export function checkWorldOrder(input: { kind?: OrderKind; app: string; buyerId?
   return { ok: true };
 }
 
-/** A row of marketplace_order_terms (migration 014). */
-export type OrderTerms = { external_id: string; kind: WorldKind; app_slug: string; buyer_id: string; seller_id: string | null; fee_bps: number };
+/** A row of marketplace_order_terms (migration 014, plain orders added in 017). */
+export type OrderTerms = { external_id: string; kind: OrderKind; app_slug: string; buyer_id: string; seller_id: string | null; fee_bps: number };
 
 /** Does a replayed order (same idempotency key) ask for exactly what the first one did? */
-export function sameTerms(a: Pick<OrderTerms, "kind" | "app_slug" | "buyer_id" | "seller_id">, b: Pick<OrderTerms, "kind" | "app_slug" | "buyer_id" | "seller_id">) {
+export function sameTerms(a: Pick<OrderTerms, "kind" | "app_slug" | "buyer_id" | "seller_id"> & { fee_bps?: number }, b: Pick<OrderTerms, "kind" | "app_slug" | "buyer_id" | "seller_id"> & { fee_bps?: number }) {
+  const feeOk = a.fee_bps === undefined || b.fee_bps === undefined || a.fee_bps === b.fee_bps;
   return a.kind === b.kind && a.app_slug === b.app_slug && a.buyer_id.toLowerCase() === b.buyer_id.toLowerCase()
-    && (a.seller_id ?? "").toLowerCase() === (b.seller_id ?? "").toLowerCase();
+    && (a.seller_id ?? "").toLowerCase() === (b.seller_id ?? "").toLowerCase() && feeOk;
 }
 
 export type SettlePlan =
@@ -164,9 +172,11 @@ export type SettlePlan =
   | { mode: "error"; status: number; code: string; error: string };
 
 /**
- * How to settle a hold (pure). No terms = a plain order or tip: seller required, fee locked at 5%.
- * world_trade: pays only the pinned seller, fee locked at 5%. world_purchase: capture only (sink).
- * A caller cannot pick another rate. Catalog redeems never call this.
+ * How to settle a hold (pure). The fee is the one stored when the hold opened.
+ * No terms = a hold from before that store existed: seller required, fee locked at 5%.
+ * order/tip: seller named now, fee is terms.fee_bps. world_trade: pinned seller.
+ * world_purchase: capture only (sink). A caller cannot pick another rate.
+ * Catalog redeems never call this.
  */
 export function planSettle(terms: Pick<OrderTerms, "kind" | "seller_id" | "fee_bps"> | null, body: { seller_id?: string; seller_email?: string; feeBps?: number }): SettlePlan {
   if (!terms) {
@@ -177,7 +187,11 @@ export function planSettle(terms: Pick<OrderTerms, "kind" | "seller_id" | "fee_b
     return { mode: "payout", sellerId: body.seller_id ?? null, sellerEmail: body.seller_email ?? null, feeBps: DEFAULT_FEE_BPS, kind: "order" };
   }
   if (body.feeBps !== undefined && body.feeBps !== terms.fee_bps) {
-    return { mode: "error", status: 400, code: "fee_locked", error: `World orders pay the family fee of ${terms.fee_bps} bps; feeBps cannot change it` };
+    return { mode: "error", status: 400, code: "fee_locked", error: `This order's fee is stored at ${terms.fee_bps} bps; settle cannot change it` };
+  }
+  if (terms.kind === "order" || terms.kind === "tip") {
+    if (!body.seller_id && !body.seller_email) return { mode: "error", status: 400, code: "seller_required", error: "seller_id or seller_email required" };
+    return { mode: "payout", sellerId: body.seller_id ?? null, sellerEmail: body.seller_email ?? null, feeBps: terms.fee_bps, kind: terms.kind };
   }
   if (terms.kind === "world_purchase") {
     if (body.seller_id || body.seller_email) return { mode: "error", status: 400, code: "seller_not_allowed", error: "world_purchase pays the Apixis platform; do not send a seller" };
@@ -208,10 +222,21 @@ export async function loadOrderTerms(supabase: SupabaseClient, externalId: strin
  * at most an unused terms row, never an unpinned hold). A replay with identical terms is fine;
  * anything else is a 409, mirroring reserve_xp's own idempotency check.
  */
-export async function recordOrderTerms(supabase: SupabaseClient, terms: OrderTerms & { reference: string | null; actor: string }): Promise<{ ok: true } | { ok: false; status: number; code: string; error: string }> {
+/** A 500 bps order or tip can still open if migration 017 is not applied yet. A chosen non-500 fee cannot. */
+function legacyFeeStore(terms: OrderTerms) {
+  return terms.fee_bps === DEFAULT_FEE_BPS && (terms.kind === "order" || terms.kind === "tip");
+}
+
+export async function recordOrderTerms(supabase: SupabaseClient, terms: OrderTerms & { reference: string | null; actor: string }): Promise<{ ok: true; stored?: boolean } | { ok: false; status: number; code: string; error: string }> {
   const insert = await supabase.from("marketplace_order_terms").insert(terms);
-  if (!insert.error) return { ok: true };
-  if (MISSING_TABLE.has(insert.error.code ?? "")) return { ok: false, status: 503, code: "world_orders_unavailable", error: "World orders are not enabled yet (migration 014)" };
+  if (!insert.error) return { ok: true, stored: true };
+  if (MISSING_TABLE.has(insert.error.code ?? "") || insert.error.code === "23514") {
+    if (legacyFeeStore(terms)) return { ok: true, stored: false };
+    if (isWorldKind(terms.kind) && MISSING_TABLE.has(insert.error.code ?? "")) {
+      return { ok: false, status: 503, code: "world_orders_unavailable", error: "World orders are not enabled yet (migration 014)" };
+    }
+    return { ok: false, status: 503, code: "fee_store_unavailable", error: "The order fee cannot be stored yet (migration 017)" };
+  }
   if (insert.error.code !== "23505") return { ok: false, status: 503, code: "terms_unavailable", error: "Could not record the order terms" };
   const existing = await loadOrderTerms(supabase, terms.external_id);
   if ("unavailable" in existing || !existing.terms) return { ok: false, status: 503, code: "terms_unavailable", error: "Could not record the order terms" };

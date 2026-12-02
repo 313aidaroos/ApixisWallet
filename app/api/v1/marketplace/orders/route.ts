@@ -7,9 +7,10 @@ import { recordAudit, requestContext } from "@/lib/audit";
 import { ledgerIdempotencyKey } from "@/lib/api/reserve";
 import { LIMITS, checkLimits } from "@/lib/api/rate-limit";
 import {
-  DEFAULT_HOLD_DAYS, MAX_ORDER_IXIS, MIN_ORDER_IXIS, MIN_TIP_IXIS, MIN_WORLD_PURCHASE_IXIS, MIN_WORLD_TRADE_IXIS, ORDER_KINDS, WORLD_FEE_BPS,
+  DEFAULT_HOLD_DAYS, MAX_ORDER_IXIS, MIN_ORDER_IXIS, MIN_TIP_IXIS, MIN_WORLD_PURCHASE_IXIS, MIN_WORLD_TRADE_IXIS, ORDER_KINDS,
   checkWorldOrder, holdSeconds, isWorldKind, marketplaceOrderSchema, minOrderIxis, orderDescription, recordOrderTerms, type OrderKind,
 } from "@/lib/api/marketplace";
+import { resolveOrderFeeBps } from "@/lib/marketplace-fees";
 import { canonicalAppSlug } from "@/lib/checkout/destinations";
 
 const bodySchema = marketplaceOrderSchema;
@@ -51,9 +52,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: `This API key cannot open ${app} orders` }, { status: 403 });
   }
 
+  const fee = resolveOrderFeeBps(app, parsed.data.fee_bps);
+  if (!fee.ok) return NextResponse.json({ error: fee.error, code: fee.code }, { status: fee.status });
+
   const world = checkWorldOrder({ kind: parsed.data.kind, app, buyerId: parsed.data.buyer_id, sellerId: parsed.data.seller_id });
   if (!world.ok) return NextResponse.json({ error: world.error, code: world.code }, { status: world.status });
   const worldKind = isWorldKind(parsed.data.kind) ? parsed.data.kind : null;
+  const orderKind: OrderKind = worldKind ?? parsed.data.kind ?? "order";
 
   const supabase = createServiceSupabase();
   if (!supabase) return NextResponse.json({ error: "Service configuration missing" }, { status: 503 });
@@ -79,19 +84,17 @@ export async function POST(request: Request) {
     if ("error" in seller) return NextResponse.json({ error: seller.error, ...(seller.code ? { code: seller.code } : {}) }, { status: seller.status });
   }
   const externalId = ledgerIdempotencyKey(app, parsed.data.idempotencyKey);
-  if (worldKind) {
-    const terms = await recordOrderTerms(supabase, {
-      external_id: externalId,
-      kind: worldKind,
-      app_slug: app,
-      buyer_id: buyerId,
-      seller_id: worldKind === "world_trade" ? (parsed.data.seller_id as string) : null,
-      fee_bps: WORLD_FEE_BPS,
-      reference: parsed.data.reference ?? null,
-      actor: auth.caller.actor,
-    });
-    if (!terms.ok) return NextResponse.json({ error: terms.error, code: terms.code }, { status: terms.status });
-  }
+  const terms = await recordOrderTerms(supabase, {
+    external_id: externalId,
+    kind: orderKind,
+    app_slug: app,
+    buyer_id: buyerId,
+    seller_id: worldKind === "world_trade" ? (parsed.data.seller_id as string) : null,
+    fee_bps: fee.feeBps,
+    reference: parsed.data.reference ?? null,
+    actor: auth.caller.actor,
+  });
+  if (!terms.ok) return NextResponse.json({ error: terms.error, code: terms.code }, { status: terms.status });
 
   const defaultLabel = worldKind === "world_trade" ? "World trade" : worldKind === "world_purchase" ? "World purchase" : undefined;
   const description = orderDescription(app, parsed.data.reference, parsed.data.description ?? defaultLabel);
@@ -127,7 +130,8 @@ export async function POST(request: Request) {
       idempotency_key: parsed.data.idempotencyKey,
       hold_days: parsed.data.holdDays ?? DEFAULT_HOLD_DAYS,
       ...ownerLinkAudit(buyer, "buyer"),
-      ...(worldKind ? { world: true, fee_bps: WORLD_FEE_BPS, seller_id: parsed.data.seller_id ?? null, ...(seller ? ownerLinkAudit(seller, "seller") : {}) } : {}),
+      fee_bps: fee.feeBps,
+      ...(worldKind ? { world: true, seller_id: parsed.data.seller_id ?? null, ...(seller ? ownerLinkAudit(seller, "seller") : {}) } : {}),
       ...(error ? { code: error.code ?? null } : { usd_equivalent: parsed.data.amount / 100 }),
     },
   });
@@ -140,8 +144,8 @@ export async function POST(request: Request) {
 
   return NextResponse.json(
     {
-      reservationId: data, status: "held", app, ixis: parsed.data.amount,
-      ...(worldKind ? { kind: worldKind, sellerId: parsed.data.seller_id ?? null, feeBps: WORLD_FEE_BPS } : {}),
+      reservationId: data, status: "held", app, ixis: parsed.data.amount, feeBps: fee.feeBps,
+      ...(worldKind ? { kind: worldKind, sellerId: parsed.data.seller_id ?? null } : {}),
     },
     { status: 201 },
   );

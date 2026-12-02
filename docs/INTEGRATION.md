@@ -266,7 +266,8 @@ Person → person payments (Ominix jobs, the shared Apixis.dev feed) use `POST /
 
 - `kind` (optional): `"order"` (default) has a **100 Ixis** minimum. `"tip"` has a **10 Ixis** minimum and is meant for feed tips. Both kinds share the same hold, settle and fee behavior.
 - A 400 for a too-small amount returns `{ code: "invalid_order", min_ixis }`, where `min_ixis` is 100 or 10.
-- Settle takes `feeBps` only when it is omitted or `500` (5%). Any other rate is `400` `fee_locked`. The fee is `floor(amount × 500 / 10000)` and the recipient gets `amount − fee`, all in whole Ixis. The fee stays in clearing. Catalog redeems and Ixis pack purchases do not take this fee.
+- The order body may include `fee_bps` (integer basis points, JSON body, not a header). Omit it and the fee is 500 (5%). Ethixis may send `300` or `500`. Every other product is locked to `500`. Any other integer is `400` `fee_not_allowed`. A non-integer is `400` `invalid_order`. The applied rate is stored on `marketplace_order_terms` (migration 017) and on the reserve audit event.
+- Settle uses that stored rate. Its optional `feeBps` may be omitted or must equal the stored rate; a different number is `400` `fee_locked`. The fee is `floor(amount × stored_fee_bps / 10000)` and the recipient gets `amount − fee`, all in whole Ixis. The fee stays in clearing. Catalog redeems and Ixis pack purchases do not take this fee. Until migration 017 is applied, a 500 bps order still opens and a non-500 fee returns `503` `fee_store_unavailable`.
 
 | Payment (5%) | Fee | Recipient |
 |---|---|---|

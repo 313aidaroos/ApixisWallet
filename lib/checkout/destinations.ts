@@ -17,6 +17,7 @@ const LABELS: Record<string, string> = {
   contraxis: "Contraxis",
   family: "Family",
   cixy: "Cixy",
+  ethixis: "Ethixis",
 };
 
 const CATALOG_APP_SLUG: Record<string, string> = {
@@ -49,6 +50,7 @@ const ALIASES: Record<string, string> = {
   apixisdev: "apixis",
   family: "family",
   cixy: "cixy",
+  ethixis: "ethixis",
 };
 
 export type Destination = { slug: string; label: string };
@@ -68,6 +70,9 @@ export function canonicalAppSlug(raw: string): string {
   return ALIASES[key] ?? ALIASES[compact] ?? CATALOG_APP_SLUG[trimmed] ?? compact.replace(/[^a-z0-9]/g, "");
 }
 
+/** Apps that can send a customer to Buy Ixis before they have a catalog SKU. */
+const EXTRA_DESTINATIONS: Destination[] = [{ slug: "ethixis", label: "Ethixis" }];
+
 export function destinationChoices(): Destination[] {
   const seen = new Set<string>(["wallet"]);
   const items: Destination[] = [{ slug: "wallet", label: LABELS.wallet }];
@@ -76,6 +81,11 @@ export function destinationChoices(): Destination[] {
     if (!slug || seen.has(slug)) continue;
     seen.add(slug);
     items.push({ slug, label: LABELS[slug] ?? item.app });
+  }
+  for (const extra of EXTRA_DESTINATIONS) {
+    if (seen.has(extra.slug)) continue;
+    seen.add(extra.slug);
+    items.push(extra);
   }
   return items;
 }
