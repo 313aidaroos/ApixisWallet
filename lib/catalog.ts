@@ -49,6 +49,12 @@ export const redeemCatalog = [
   // Extra post and Not Following Back scan (Awad approved the merge 2026-10-25 7:27 PM CT). One-time per-use, no `days`, no aliases.
   { key: "socixis.posts.extra", app: "Socixis", name: "Socixis extra post", xp: 100, color: "#ff6bce", includes: "One extra post · $1 (per-use)" },
   { key: "socixis.notfollowing.scan", app: "Socixis", name: "Socixis Not Following Back scan", xp: 500, color: "#ff6bce", includes: "One Not Following Back scan · $4.99 (per-use)" },
+  // Translate video / AI dubbing. Keys match Socixis.dev socixis-app/src/lib/dubbing/pricing.ts
+  // (DUB_MINUTE_SKU, DUB_VOICE_SETUP_SKU). Consumables, no `days`, no aliases.
+  // Minute is charged per started minute per language. Voice setup is one-time; Socixis waives that redeem on a free trial.
+  // Pending Awad's merge yes in his main assistant chat and in Wallet Lead's chat.
+  { key: "socixis.dubbing.minute", app: "Socixis", name: "Translate video minute", xp: 150, color: "#ff6bce", includes: "One started minute per language · $1.50 (per-use)" },
+  { key: "socixis.dubbing.voice_setup", app: "Socixis", name: "Same-voice clone setup", xp: 500, color: "#ff6bce", includes: "One-time same-voice clone setup · $5 (per-use)" },
   { key: "recovix.intel.monthly", app: "Recovix", name: "Recovery Intelligence · Starter", xp: 22000, color: "#58c8ff", includes: "Seat + 120 extracts · $220/mo", days: 30 },
   { key: "recovix.intel.growth", app: "Recovix", name: "Recovery Intelligence · Growth", xp: 44000, color: "#58c8ff", includes: "Multi-module · workflows · reporting · $440/mo", days: 30 },
   { key: "deduxis.receipts.monthly", app: "Deduxis", name: "Receipt Intelligence", xp: 15000, color: "#ffbd59", includes: "Seat + 200 receipts", days: 30 },
