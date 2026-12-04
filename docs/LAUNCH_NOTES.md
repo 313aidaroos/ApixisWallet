@@ -158,3 +158,12 @@ One-time consumable, no `days`, no aliases. Includes "One 45s vertical short · 
 | `newsxis.reporter.monthly` | Newsxis | Newsxis Reporter | 1,000 | $10.00/mo |
 
 `newsxis.activate` is one-time, no `days`, includes "One-time activation · $10.00". `newsxis.reporter.monthly` has `days: 30` and monthly gating, includes "Month seat · $10.00/mo". No aliases. Pending Awad's merge yes in Wallet Lead chat.
+
+## 2026-12-04 — Translate video (AI dubbing) consumables
+
+| Product Key | App | Name | Ixis | USD |
+|---|---|---|---|---|
+| `socixis.dubbing.minute` | Socixis | Translate video minute | 150 | $1.50/started minute per language |
+| `socixis.dubbing.voice_setup` | Socixis | Same-voice clone setup | 500 | $5 once |
+
+One-time consumables, no `days`, no aliases. Color `#ff6bce`. Includes "One started minute per language · $1.50 (per-use)" and "One-time same-voice clone setup · $5 (per-use)". Keys match Socixis.dev `socixis-app/src/lib/dubbing/pricing.ts` (`DUB_MINUTE_SKU`, `DUB_VOICE_SETUP_SKU`). Socixis waives the voice-setup redeem on a free trial; the catalog price stays 500 Ixis. Pending Awad's merge yes in his main assistant chat and in Wallet Lead's chat.

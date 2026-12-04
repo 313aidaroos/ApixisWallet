@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { findCatalogProduct, freeCatalog, redeemCatalog, shopCatalog } from "../lib/catalog";
+import { POST as quotePost } from "../app/api/v1/quotes/route";
+import { entitlementDays, findCatalogProduct, freeCatalog, redeemCatalog, shopCatalog } from "../lib/catalog";
 import { productsForDestination } from "../lib/checkout/destinations";
+import { isMonthlySku } from "../lib/subscriptions";
 
 // 2026-10-04 (Grok, Socixis request, Awad approved): avatar base + website packs free; paid 90s/120s renders.
 describe("Socixis catalog", () => {
@@ -117,6 +119,72 @@ describe("Socixis catalog", () => {
     assert.equal(findCatalogProduct("socixis-notfollowing-scan"), undefined);
     assert.equal(findCatalogProduct("socixis.notfollowing.scan.monthly"), undefined);
     assert.ok(socixis.includes("socixis.notfollowing.scan"));
+  });
+
+  it("sells Translate video dubbing by the started minute (socixis.dubbing.minute) at 150 Ixis", async () => {
+    const socixis: string[] = productsForDestination("socixis").map((p) => p.key);
+    const product = findCatalogProduct("socixis.dubbing.minute");
+    assert.ok(product, "socixis.dubbing.minute");
+    assert.equal(product.key, "socixis.dubbing.minute");
+    assert.equal(product.name, "Translate video minute");
+    assert.equal(product.xp, 150);
+    assert.equal(product.app, "Socixis");
+    assert.equal("color" in product ? product.color : "", "#ff6bce");
+    assert.equal("includes" in product ? product.includes : "", "One started minute per language · $1.50 (per-use)");
+    assert.equal(entitlementDays(product), null);
+    assert.equal((product as { days?: number }).days, undefined, "per started minute, not a period");
+    assert.equal(findCatalogProduct("socixis-dubbing-minute"), undefined);
+    assert.equal(findCatalogProduct("socixis.dubbing.minute.monthly"), undefined);
+    assert.equal(isMonthlySku("socixis.dubbing.minute"), false);
+    assert.ok(socixis.includes("socixis.dubbing.minute"));
+
+    const quoted = await quotePost(
+      new Request("http://localhost/api/v1/quotes", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ productKey: "socixis.dubbing.minute" }),
+      }),
+    );
+    assert.equal(quoted.status, 200);
+    const body = (await quoted.json()) as { productKey: string; app: string; name: string; xp: number; usdEquivalent: number };
+    assert.equal(body.productKey, "socixis.dubbing.minute");
+    assert.equal(body.app, "Socixis");
+    assert.equal(body.name, "Translate video minute");
+    assert.equal(body.xp, 150);
+    assert.equal(body.usdEquivalent, 1.5);
+  });
+
+  it("sells same-voice clone setup (socixis.dubbing.voice_setup) at 500 Ixis, one time", async () => {
+    const socixis: string[] = productsForDestination("socixis").map((p) => p.key);
+    const product = findCatalogProduct("socixis.dubbing.voice_setup");
+    assert.ok(product, "socixis.dubbing.voice_setup");
+    assert.equal(product.key, "socixis.dubbing.voice_setup");
+    assert.equal(product.name, "Same-voice clone setup");
+    assert.equal(product.xp, 500);
+    assert.equal(product.app, "Socixis");
+    assert.equal("color" in product ? product.color : "", "#ff6bce");
+    assert.equal("includes" in product ? product.includes : "", "One-time same-voice clone setup · $5 (per-use)");
+    assert.equal(entitlementDays(product), null);
+    assert.equal((product as { days?: number }).days, undefined, "one-time setup, not a period");
+    assert.equal(findCatalogProduct("socixis-dubbing-voice-setup"), undefined);
+    assert.equal(findCatalogProduct("socixis.dubbing.voice_setup.monthly"), undefined);
+    assert.equal(isMonthlySku("socixis.dubbing.voice_setup"), false);
+    assert.ok(socixis.includes("socixis.dubbing.voice_setup"));
+
+    const quoted = await quotePost(
+      new Request("http://localhost/api/v1/quotes", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ productKey: "socixis.dubbing.voice_setup" }),
+      }),
+    );
+    assert.equal(quoted.status, 200);
+    const body = (await quoted.json()) as { productKey: string; app: string; name: string; xp: number; usdEquivalent: number };
+    assert.equal(body.productKey, "socixis.dubbing.voice_setup");
+    assert.equal(body.app, "Socixis");
+    assert.equal(body.name, "Same-voice clone setup");
+    assert.equal(body.xp, 500);
+    assert.equal(body.usdEquivalent, 5);
   });
 
   it("still sells the Socixis products Socixis delivers: Autopilot, skins and the all-skins pack", () => {

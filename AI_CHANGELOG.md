@@ -278,3 +278,7 @@ Added Ethixis to `scripts/family-sites.ts` so the existing controlled `family-ke
 ## 2026-12-02 — Cursor: record the marketplace fee_bps squash-merge SHA
 - Changed: `NOTES/GROK.md` undo lines now name merge `dce2f8c9953799a87dc2c5fe6315cd12cca49aeb` (PR #87).
 - Why: Awad approved the admin squash-merge at 12:27 PM CT on 2026-12-02 after GitHub Actions stopped creating the required runs. The note left a `<squash-merge sha>` placeholder.
+
+## 2026-12-04 — Cursor (Wallet Lead)
+- Changed: `lib/catalog.ts` (new consumable SKUs `socixis.dubbing.minute`, Socixis, "Translate video minute", 150 Ixis, color `#ff6bce`; `socixis.dubbing.voice_setup`, Socixis, "Same-voice clone setup", 500 Ixis, color `#ff6bce`; no `days`, no aliases), `test/held-catalog.test.ts`, `docs/INTEGRATION.md`, `docs/LAUNCH_NOTES.md`.
+- Why: Socixis Translate video (AI dubbing) redeems these keys (`DUB_MINUTE_SKU` / `DUB_VOICE_SETUP_SKU` in `socixis-app/src/lib/dubbing/pricing.ts`). The minute is per started minute per language. The voice-setup charge is one-time; Socixis waives that redeem on a free trial. Not merged. Merge only after Awad says yes in his main assistant chat and in Wallet Lead's chat. Undo: `git revert` the squash-merge commit on main.

@@ -330,6 +330,8 @@ Current SKUs (as of 2026-09-21):
 | `socixis.image.generate`          | Socixis     | Content Studio image      | 25      | $0.25/image |
 | `socixis.clips.export`            | Socixis     | Cixy Clips export         | 200     | $2/clip  |
 | `socixis.short.video`             | Socixis     | Make a video              | 300     | $3.00/short |
+| `socixis.dubbing.minute`          | Socixis     | Translate video minute    | 150     | $1.50/started minute per language |
+| `socixis.dubbing.voice_setup`     | Socixis     | Same-voice clone setup    | 500     | $5 once |
 | `lyrixis.voice.setup`             | Lyrixis     | Voice setup               | 500     | $5       |
 | `lyrixis.voice.song`              | Lyrixis     | Voice song                | 600     | $6/song  |
 | `lyrixis.voice.take`              | Lyrixis     | Extra take                | 100     | $1       |
@@ -338,6 +340,8 @@ Current SKUs (as of 2026-09-21):
 | `renoxis.file.*`                  | Renoxis     | Listing/offer file        | 1,000   | $10/each |
 
 **Free (no Wallet charge, 2026-10-04):** `socixis.avatar.base`, `socixis.site.*` (saas, restaurant, portfolio, local, shop, agency) and `shop.template.site.saas` / `shop.template.site.shop` are free per Awad. They live in `freeCatalog` (price 0 on record); quotes and reservations return 404 for them because `reserve_xp` rejects a zero amount, so sites unlock them without calling the Wallet. Free avatar videos are capped at 30s (Socixis-side, no Wallet SKU; there is no paid 30s SKU). The 45s/60s/90s/120s renders are consumables: reserve one per video, capture when the video is ready, release on failure; use the capture receipt, not the entitlement row, to track renders.
+
+`socixis.dubbing.minute` and `socixis.dubbing.voice_setup` are consumables (no `days`). Socixis charges the minute key once per started minute per language, and the voice-setup key once for a same-voice clone. A free-trial waiver of that setup is handled in Socixis; the catalog price stays 500 Ixis. The keys match Socixis.dev `DUB_MINUTE_SKU` and `DUB_VOICE_SETUP_SKU`.
 
 `renoxis.agent.monthly` is the only Renoxis month seat. `renoxis.monthly` and `renoxis-monthly` are aliases of that key. `renoxis-activate` is an alias of `renoxis.activate`. The old 30,000 Ixis ($300) price is retired. Buy and redeem steps: [docs/RENOXIS.md](RENOXIS.md).
 
